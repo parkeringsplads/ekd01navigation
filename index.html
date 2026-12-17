@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ekd01 Navigation</title>
+</head>
+<body>
+    <h1>Ekd01 Navigation</h1>
+    <p>Open browser console to see logs and connect to EKD01 display.</p>
+    
+    <script type="module">
+        import { BluetoothManager } from './bluetooth.js';
+        import { Protocol } from './protocol.js';
+        import { InitClient } from './init-client.js';
+        
+        const bluetooth = new BluetoothManager();
+        const protocol = new Protocol();
+        const initClient = new InitClient(bluetooth, protocol);
+        
+        // Connect function
+        async function connect() {
+            try {
+                console.log('Looking for EKD01 device...');
+                const device = await bluetooth.requestDevice();
+                await bluetooth.connect();
+                console.log('Connected to device:', device.name);
+                
+                // Initialize the display
+                await initClient.initialize();
+                console.log('Display initialized successfully');
+            } catch (err) {
+                console.error('Connection failed:', err.message);
+            }
+        }
+        
+        // Call connect function
+        connect();
+    </script>
+</body>
+</html>
