@@ -1,0 +1,81 @@
+# .gitignore for EKD01-BF Bluetooth Protocol Implementation
+
+# Node.js
+/node_modules
+/npm-debug.log
+/yarn-debug.log
+/yarn-error.log
+.nyc_output
+coverage
+.nyc_output
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# OS
+.DS_Store
+*.tmp
+*.temp
+
+# Build artifacts
+/dist
+/build
+/*.min.js
+/*.bundle.js
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Personal files
+*~ 
+*.old
+*.bak
+
+# Temporary files
+*.tmp
+*.temp
+
+# Configuration files
+config.json
+settings.json
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# JavaScript
+*.js.map
+*.min.js.map
+
+# Security
+*.key
+*.pem
+*.cert
+*.crt
+
+# Protocol documentation (if you want to keep the main spec but ignore generated docs)
+PROTOCOL.md.backup
+*.bak
+*.old
+
+# Webpack/Vite/etc build caches
+/node_modules/.cache/
+/.vite/
+/.next/
+
+# Local development
+local-config.js
+dev-config.js
+
+# Git
+.gitignore
