@@ -12,6 +12,12 @@ To use this project on an iPhone 13:
 4. Allow Bluetooth permissions when prompted
 5. Select your EKD01 display from the device list
 
+## Source Code Location
+
+The source code for this project is available at: https://drive.google.com/drive/folders/124e5u3RbHZQ26_Ac_Ff3tyavlDngUT4t
+
+This implementation was inspired by and based on discussions from: https://www.reddit.com/r/ebikes/comments/1heegcy/apps_similar_to_bikego_app/
+
 ## Requirements
 
 - iPhone 13 with iOS 13 or later
