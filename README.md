@@ -6,9 +6,16 @@ This project provides Bluetooth communication functionality for EKD01 navigation
 
 To use this project on an iPhone 13:
 
+### Option 1: Online Access (Recommended)
 1. Open Safari browser on your iPhone 13
-2. Navigate to the project files using a local server (you'll need a tool like "Local Server" app or similar)
-3. Click the connect button in the interface
+2. Navigate to: https://parkeringsplads.github.io/ekd01navigation/
+3. Allow Bluetooth permissions when prompted
+4. Select your EKD01 display from the device list
+
+### Option 2: Local Development
+1. Clone or download this repository
+2. Start a local server (e.g., `python -m http.server 8000`)
+3. Access the site on your iPhone via local network URL
 4. Allow Bluetooth permissions when prompted
 5. Select your EKD01 display from the device list
 
