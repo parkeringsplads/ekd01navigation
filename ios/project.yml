@@ -1,0 +1,30 @@
+name: EKDNav
+options:
+  bundleIdPrefix: dk.parkeringsplads
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+targets:
+  EKDNav:
+    type: application
+    platform: iOS
+    sources:
+      - path: EKDNav
+    info:
+      path: EKDNav/Info.plist
+      properties:
+        CFBundleDisplayName: EKD Nav
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        CFBundlePackageType: APPL
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSBluetoothAlwaysUsageDescription: "EKD Nav bruger Bluetooth til at forbinde til din EKD01 cykelcomputer og sende navigation til displayet."
+        NSLocationWhenInUseUsageDescription: "EKD Nav bruger GPS til at beregne ruten og sende manøvre-instruktioner til displayet."

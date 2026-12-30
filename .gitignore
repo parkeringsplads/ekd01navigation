@@ -28,6 +28,13 @@ Thumbs.db
 /*.min.js
 /*.bundle.js
 
+# iOS (XcodeGen-generated, CI build outputs)
+/ios/build/
+/ios/*.xcodeproj
+/ios/EKDNav/Info.plist
+/ios/*.ipa
+/ios/Payload/
+
 # Environment variables
 .env
 .env.local

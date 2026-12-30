@@ -7,35 +7,53 @@
 </head>
 <body>
     <h1>Ekd01 Navigation</h1>
-    <p>Open browser console to see logs and connect to EKD01 display.</p>
-    
+    <p>
+        Tap <strong>Connect</strong> and open the browser console to see logs.
+        Web Bluetooth requires a user gesture, so the connection is never started automatically.
+    </p>
+    <p>
+        <strong>Note:</strong> Web Bluetooth is not supported by iOS Safari. On iPhone use the
+        Bluefy browser or the beacio Safari extension, or use the native iOS app
+        (see <a href="IOS-APP.md">IOS-APP.md</a>).
+    </p>
+    <button id="btn-connect">Connect to EKD01 display</button>
+    <pre id="status">Not connected.</pre>
+
     <script type="module">
         import { BluetoothManager } from './bluetooth.js';
         import { Protocol } from './protocol.js';
         import { InitClient } from './init-client.js';
-        
+
         const bluetooth = new BluetoothManager();
         const protocol = new Protocol();
         const initClient = new InitClient(bluetooth, protocol);
-        
-        // Connect function
+
+        const btn = document.getElementById('btn-connect');
+        const statusEl = document.getElementById('status');
+
+        function setStatus(text) {
+            console.log(text);
+            statusEl.textContent = text;
+        }
+
+        // Connect function (must be called from a user gesture, e.g. the button).
         async function connect() {
             try {
-                console.log('Looking for EKD01 device...');
+                setStatus('Looking for EKD01 device...');
                 const device = await bluetooth.requestDevice();
                 await bluetooth.connect();
-                console.log('Connected to device:', device.name);
-                
+                setStatus('Connected to device: ' + device.name);
+
                 // Initialize the display
                 await initClient.initialize();
-                console.log('Display initialized successfully');
+                setStatus('Display initialized successfully');
             } catch (err) {
+                setStatus('Connection failed: ' + err.message);
                 console.error('Connection failed:', err.message);
             }
         }
-        
-        // Call connect function
-        connect();
+
+        btn.addEventListener('click', connect);
     </script>
 </body>
 </html>
