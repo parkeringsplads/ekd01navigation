@@ -298,13 +298,14 @@ struct RouteMapView: UIViewRepresentable {
     func updateUIView(_ map: MKMapView, context: Context) {
         // Only redraw when the route actually changed (instructions update
         // every 2 s and must not re-center the camera).
-        guard !context.coordinator.lastRoute.elementsEqual(route) else { return }
+        if routesEqual(context.coordinator.lastRoute, route) { return }
         context.coordinator.lastRoute = route
         map.removeOverlays(map.overlays)
         guard route.count > 1 else { return }
-        var coords = route
+        let coords = route
         let polyline = coords.withUnsafeBufferPointer { buffer -> MKPolyline in
-            MKPolyline(coordinates: buffer.baseAddress, count: coords.count)
+            // route.count > 1 (checked above) guarantees a non-empty buffer.
+            MKPolyline(coordinates: buffer.baseAddress!, count: coords.count)
         }
         map.addOverlay(polyline)
         map.setVisibleMapRect(polyline.boundingMapRect,
@@ -326,4 +327,13 @@ struct RouteMapView: UIViewRepresentable {
             return renderer
         }
     }
+}
+
+/// CLLocationCoordinate2D is not Equatable, so compare coordinates field by field.
+private func routesEqual(_ a: [CLLocationCoordinate2D], _ b: [CLLocationCoordinate2D]) -> Bool {
+    guard a.count == b.count else { return false }
+    for i in 0..<a.count where a[i].latitude != b[i].latitude || a[i].longitude != b[i].longitude {
+        return false
+    }
+    return true
 }

@@ -155,7 +155,7 @@ final class BLEManager: NSObject, ObservableObject {
     }
 
     private func startReconnect() {
-        guard !manualDisconnect, let p = connectedPeripheral else { return }
+        guard !manualDisconnect, connectedPeripheral != nil else { return }
         status = .reconnecting
         stopReconnectTimer()
         reconnectAttempts += 1
@@ -198,7 +198,7 @@ final class BLEManager: NSObject, ObservableObject {
 
     private func enqueueWrite(_ data: Data, _ completion: @escaping (Error?) -> Void) {
         guard let peripheral = connectedPeripheral,
-              let ch = writeCharacteristic,
+              writeCharacteristic != nil,
               peripheral.state == .connected,
               status == .connected || status == .connecting else {
             completion(NSError(domain: "EKDNav", code: -1,
@@ -345,7 +345,7 @@ extension BLEManager: CBPeripheralDelegate {
         notifyCharacteristic = chars.first(where: { $0.uuid == notifyUUID && $0.properties.contains(.notify) })
             ?? chars.first(where: { $0.properties.contains(.notify) })
 
-        guard let write = writeCharacteristic, let notify = notifyCharacteristic else {
+        guard writeCharacteristic != nil, let notify = notifyCharacteristic else {
             lastError = "Write-/notify-karakteristikker ikke fundet"
             finishConnect(success: false, error: lastError)
             startReconnect()

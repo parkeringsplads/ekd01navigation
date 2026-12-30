@@ -30,9 +30,11 @@ enum AESECB {
         let status = key.withUnsafeBufferPointer { keyBuffer -> Int32 in
             plaintext.withUnsafeBufferPointer { inBuffer -> Int32 in
                 out.withUnsafeMutableBufferPointer { outBuffer -> Int32 in
-                    CCCrypt(kCCEncrypt,
-                            kCCAlgorithmAES,
-                            kCCOptionECBMode,
+                    // The C enum constants are imported as Int, but CCCrypt's
+                    // parameters are UInt32-based types — convert explicitly.
+                    CCCrypt(CCOperation(truncatingIfNeeded: kCCEncrypt),
+                            CCAlgorithm(truncatingIfNeeded: kCCAlgorithmAES),
+                            CCOptions(truncatingIfNeeded: kCCOptionECBMode),
                             keyBuffer.baseAddress, key.count, nil,
                             inBuffer.baseAddress, plaintext.count,
                             outBuffer.baseAddress, outBuffer.count,
@@ -40,7 +42,7 @@ enum AESECB {
                 }
             }
         }
-        guard status == kCCSuccess else {
+        guard status == Int32(truncatingIfNeeded: kCCSuccess) else {
             throw AESError.encryptionFailed(status)
         }
         return out

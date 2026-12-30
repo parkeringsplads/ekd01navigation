@@ -314,7 +314,7 @@ final class ECD01Client: ObservableObject {
         var s = ""
         for b in bytes {
             if b == 0 { break }
-            s.unicodeScalars.append(UnicodeScalar(b) ?? UnicodeScalar(0xFFFD))
+            s.unicodeScalars.append(UnicodeScalar(b))
         }
         return s
     }

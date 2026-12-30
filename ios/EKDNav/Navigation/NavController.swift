@@ -186,7 +186,7 @@ final class NavController: NSObject, ObservableObject {
         if let last = lastRerouteDate, now.timeIntervalSince(last) < 30 { return } // 30 s cooldown
         lastRerouteDate = now
         consecutiveOffRoute = 0
-        guard let dest = destination, let loc = locationManager.location else { return }
+        guard destination != nil, let loc = locationManager.location else { return }
         client.log(.info, "Off route — beregner ruten forfra")
         Task { await fetchAndStartRoute(from: loc.coordinate) }
     }
