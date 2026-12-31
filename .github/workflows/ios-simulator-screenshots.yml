@@ -1,0 +1,82 @@
+name: iOS Simulator Screenshots
+
+# Boots an iPhone simulator on the macOS runner, installs the app, launches
+# each tab via the `-tabIndex` debug hook and uploads a screenshot per tab.
+# Trigger manually: Actions → iOS Simulator Screenshots → Run workflow.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (simulator SDK)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project EKDNav.xcodeproj \
+            -scheme EKDNav \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY= \
+            build
+
+      - name: Screenshot all tabs
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphonesimulator/EKDNav.app"
+          BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")
+          echo "Bundle ID: $BUNDLE_ID"
+
+          # Pick the first available iPhone simulator.
+          UDID=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices[] | .[] | select(.isAvailable and (.name | startswith("iPhone")))] | first | .udid')
+          echo "Simulator UDID: $UDID"
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b
+
+          xcrun simctl install "$UDID" "$APP"
+          # Grant location BEFORE first launch so the system prompt does not
+          # cover the UI in the screenshots (grant requires the app installed).
+          xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
+          xcrun simctl privacy "$UDID" grant location-always "$BUNDLE_ID" || true
+
+          mkdir -p screenshots
+          names=(navigation kontrol data log)
+          for i in 0 1 2 3; do
+            if ! xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" -tabIndex "$i"; then
+              echo "::warning::Kunne ikke launche app til fane $i (${names[$i]})"
+              continue
+            fi
+            sleep 8
+            if ! xcrun simctl io "$UDID" screenshot "screenshots/${names[$i]}-tab.png"; then
+              echo "::warning::Kunne ikke tage screenshot af fane $i"
+            fi
+          done
+
+          # Fail loudly if nothing was captured.
+          if ! ls screenshots/*.png >/dev/null 2>&1; then
+            echo "::error::Ingen screenshots blev oprettet"
+            exit 1
+          fi
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: EKDNav-simulator-screenshots
+          path: ios/screenshots/*.png
+          retention-days: 14
